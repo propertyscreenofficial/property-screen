@@ -29,6 +29,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <div id="loginStatus" class="status" role="status">A verification code will be sent to your registered email.</div></section>
 <section id="dashboard" class="hidden">
 <div class="card"><div class="row"><div><h1 id="welcome">Your dashboard</h1><div class="muted" id="profile"></div></div><div class="top-actions"><button class="secondary" onclick="refreshData()">Refresh</button><button onclick="logout()">Sign out</button></div></div></div>
+<div class="card"><h2>Quick Actions</h2><p class="muted">Everything you need is available here. Choose an action below.</p><div class="grid">
+<a class="item" href="?" target="_blank" rel="noopener" style="text-decoration:none;color:var(--g);font-weight:800">＋ New Service Request<br><span class="muted" style="font-weight:400">Submit a request for another property visit</span></a>
+<a class="item" href="?view=track" target="_blank" rel="noopener" style="text-decoration:none;color:var(--g);font-weight:800">▤ Track a Booking<br><span class="muted" style="font-weight:400">Check the progress of an existing request</span></a>
+<a class="item" href="?view=annual-payment" target="_blank" rel="noopener" style="text-decoration:none;color:var(--g);font-weight:800">◇ Annual Membership<br><span class="muted" style="font-weight:400">View membership and payment details</span></a>
+<a class="item" href="?view=payment" target="_blank" rel="noopener" style="text-decoration:none;color:var(--g);font-weight:800">₹ Monthly Service Payment<br><span class="muted" style="font-weight:400">Pay after receiving an official payment request</span></a>
+</div></div>
 <div class="card"><h2>Annual Membership</h2><p class="muted">Your mandatory one-year membership is billed separately from your monthly service plan. View your membership record below, or open the annual membership page when PROPERTY SCREEN has sent you an official payment request.</p><div id="annual" class="grid"></div><p style="margin:16px 0 0"><a href="?view=annual-payment" target="_blank" rel="noopener" style="display:inline-block;background:var(--g);color:#fff;text-decoration:none;padding:12px 17px;border-radius:9px;font-weight:800">Annual Membership Payment Page ↗</a></p></div>
 <div class="card"><h2>Monthly Service Plans</h2><div id="monthly" class="grid"></div></div>
 <div class="card"><h2>Registered Properties</h2><div id="properties" class="grid"></div></div>
