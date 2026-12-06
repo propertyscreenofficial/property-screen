@@ -1,21 +1,32 @@
 (() => {
-  // Homepage only: prevent Chrome/Safari from reopening at a remembered scroll position.
-  // This does not run on the customer portal or the other-service pages.
-  const homePath = window.location.pathname;
-  const isHomePage = homePath.endsWith('/index.html') || homePath.endsWith('/property-screen/') || homePath === '/';
+  // Homepage entry behavior: do not restore the previous scroll position.
+  // This is limited to the homepage; service pages are left unchanged.
+  const isHomePage = /(?:^|\/)(?:index\.html)?$/i.test(window.location.pathname);
+  if (isHomePage && 'scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+  }
+
   if (isHomePage) {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    const resetHomeScroll = () => {
-      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (error) {}
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
-    };
-    resetHomeScroll();
     window.addEventListener('pageshow', () => {
-      resetHomeScroll();
-      requestAnimationFrame(() => requestAnimationFrame(resetHomeScroll));
-      window.setTimeout(resetHomeScroll, 120);
+      // Remove a stale section hash left by the previous visit so the homepage
+      // always opens at the hero. In-page navigation still works after load.
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          document.title,
+          window.location.pathname + window.location.search
+        );
+      }
+
+      const root = document.documentElement;
+      const previousScrollBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+      window.setTimeout(() => {
+        window.scrollTo(0, 0);
+        root.style.scrollBehavior = previousScrollBehavior;
+      }, 250);
     });
   }
 
@@ -27,47 +38,56 @@
   const toggle = $('#mobileToggle');
   const nav = $('#mainNav');
   if (toggle && nav) {
+    const mobileNavQuery = window.matchMedia('(max-width: 800px)');
+
+    const setNavigation = (open, returnFocus = false) => {
+      const shouldOpen = Boolean(open) && mobileNavQuery.matches;
+      nav.classList.toggle('nav-open', shouldOpen);
+      toggle.setAttribute('aria-expanded', String(shouldOpen));
+      toggle.setAttribute('aria-label', shouldOpen ? 'Close navigation' : 'Open navigation');
+      toggle.innerHTML = `<svg><use href="#${shouldOpen ? 'i-close' : 'i-menu'}"></use></svg>`;
+      document.body.classList.toggle('menu-open', shouldOpen);
+      if (returnFocus) toggle.focus();
+    };
+
     toggle.addEventListener('click', () => {
-      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!isOpen));
-      toggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-      toggle.innerHTML = `<svg><use href="#${isOpen ? 'i-menu' : 'i-close'}"></use></svg>`;
-      nav.classList.toggle('nav-open', !isOpen);
+      setNavigation(toggle.getAttribute('aria-expanded') !== 'true');
     });
+
     $$('a', nav).forEach(link => link.addEventListener('click', () => {
-      nav.classList.remove('nav-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open navigation');
-      toggle.innerHTML = '<svg><use href="#i-menu"></use></svg>';
+      setNavigation(false);
     }));
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setNavigation(false, true);
+      }
+    });
+
+    document.addEventListener('click', event => {
+      if (toggle.getAttribute('aria-expanded') !== 'true') return;
+      if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+        setNavigation(false);
+      }
+    });
+
+    const handleBreakpointChange = event => {
+      if (!event.matches) setNavigation(false);
+    };
+    if (mobileNavQuery.addEventListener) {
+      mobileNavQuery.addEventListener('change', handleBreakpointChange);
+    } else {
+      mobileNavQuery.addListener(handleBreakpointChange);
+    }
   }
 
   const revealItems = $$('.reveal');
-  const revealVisibleItems = () => {
-    // A scroll-listener fallback makes reveal effects reliable on mobile browsers
-    // where IntersectionObserver callbacks can be delayed by nested/animated layers.
-    const revealLine = window.innerHeight * 1.08;
-    revealItems.forEach(item => {
-      if (item.classList.contains('is-visible')) return;
-      const rect = item.getBoundingClientRect();
-      if (rect.top < revealLine && rect.bottom > -40) item.classList.add('is-visible');
-    });
-  };
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    }), { threshold: 0.08, rootMargin: '0px 0px 14% 0px' });
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+    }), { threshold: 0.12 });
     revealItems.forEach(item => observer.observe(item));
-  } else {
-    revealItems.forEach(item => item.classList.add('is-visible'));
-  }
-  window.addEventListener('scroll', revealVisibleItems, { passive: true });
-  window.addEventListener('resize', revealVisibleItems, { passive: true });
-  requestAnimationFrame(revealVisibleItems);
-  window.setTimeout(revealVisibleItems, 180);
+  } else revealItems.forEach(item => item.classList.add('is-visible'));
 
   const phases = [
     { registration: '₹1', caption: 'Introductory launch offer · Months 1–3', basic: '₹100', plus: '₹200', premium: '₹300' },
