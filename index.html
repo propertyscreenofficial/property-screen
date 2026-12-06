@@ -10,25 +10,6 @@
   <meta property="og:image" content="property-landscape.webp"><link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    // PROPERTY SCREEN: do not restore a previous homepage scroll position.
-    // In-page navigation continues to work normally after the page is loaded.
-    (function () {
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      function startAtTop() {
-        try { history.replaceState(null, '', location.pathname + location.search); } catch (error) {}
-        window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        if (document.body) document.body.scrollTop = 0;
-      }
-      startAtTop();
-      window.addEventListener('pageshow', function () {
-        startAtTop();
-        requestAnimationFrame(function () { requestAnimationFrame(startAtTop); });
-        window.setTimeout(startAtTop, 120);
-      });
-    })();
-  </script>
   <link rel="stylesheet" href="styles.css"><script defer src="script.js"></script>
 </head>
 <body>
@@ -65,19 +46,8 @@
   <a href="#locations">Service areas</a>
 
   <a href="other-services.html">Other services</a>
-
-<a class="nav-cta nav-representative" href="https://script.google.com/macros/s/AKfycbzucI7a7kHQx_0CfLXu3RgyjFIshY70F0HyyktKGfVdl3dU69H3NG9_0O9ZaX2_Jxko-A/exec" target="_blank" rel="noopener noreferrer">
-    Representative Login
-    <svg><use href="#i-arrow"></use></svg>
-  </a>
-
-  <a class="nav-cta nav-customer" href="customer-services.html">
+<a class="nav-cta" href="customer-services.html">
     Customer Portal
-    <svg><use href="#i-arrow"></use></svg>
-  </a>
-
-  <a class="nav-cta nav-admin" href="https://script.google.com/macros/s/AKfycbzxLgXCkzmo7_zWNX6BzpkSN7qmnXWpAE8r04W7akXAfqz0XbP7uzWRG55VDhI0lrmTCQ/exec?view=admin" target="_blank" rel="noopener noreferrer" aria-label="Admin Login — opens the private PROPERTY SCREEN Admin Portal">
-    Admin Login
     <svg><use href="#i-arrow"></use></svg>
   </a>
 
