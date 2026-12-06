@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b302a"><title>Customer Dashboard | PROPERTY SCREEN</title>
+<style>
+:root{--g:#0b302a;--g2:#164b40;--lime:#c6f36b;--ivory:#f5f3eb;--ink:#17211e;--muted:#64736b;--line:#e0e8e1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.55 "DM Sans",Arial,sans-serif}
+header{background:var(--g);color:white;padding:22px max(18px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;letter-spacing:.14em}.tag{font-size:12px;color:#d4e1d8}
+main{max-width:1120px;margin:34px auto;padding:0 18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 12px 35px #0b302a0c}
+h1{margin:0 0 8px;font-size:28px}h2{margin:0 0 14px;font-size:19px}h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted)}label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cbd6ce;border-radius:9px;font:inherit}
+button{background:var(--g);color:white;border:0;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer;margin-top:14px}
+button.secondary{background:#eaf0e9;color:var(--g)}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#edf4e7;color:#315a35;font-size:12px;font-weight:800}
+.status{padding:12px;background:#f2f5ef;border-radius:9px;white-space:pre-wrap;margin-top:12px}
+.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.scroll{overflow-x:auto}.top-actions{display:flex;gap:8px}
+@media(max-width:560px){main{margin:18px auto}.card{padding:17px}h1{font-size:24px}header{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header><div><div class="brand">PROPERTY SCREEN</div><div class="tag">Your Property Is Never Out of Sight.</div></div><div class="tag">Customer Dashboard</div></header>
+<main>
+<section id="login" class="card"><h1>Welcome back</h1><p class="muted">Verify your registered email to view your properties, bookings, monthly service plan and annual membership.</p>
+<div id="emailStep"><label>Registered Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"><button id="sendBtn" onclick="sendCode()">Send Verification Code</button></div>
+<div id="codeStep" class="hidden"><label>Six-digit email code</label><input id="code" inputmode="numeric" maxlength="6" placeholder="000000"><button id="verifyBtn" onclick="verifyCode()">Verify & Open Dashboard</button><button class="secondary" onclick="backToEmail()">Change email</button></div>
+<div id="loginStatus" class="status" role="status">A verification code will be sent to your registered email.</div></section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="row"><div><h1 id="welcome">Your dashboard</h1><div class="muted" id="profile"></div></div><div class="top-actions"><button class="secondary" onclick="refreshData()">Refresh</button><button onclick="logout()">Sign out</button></div></div></div>
+<div class="card"><h2>Annual Membership</h2><p class="muted">Your mandatory one-year membership is billed separately from your monthly service plan. View your membership record below, or open the annual membership page when PROPERTY SCREEN has sent you an official payment request.</p><div id="annual" class="grid"></div><p style="margin:16px 0 0"><a href="?view=annual-payment" target="_blank" rel="noopener" style="display:inline-block;background:var(--g);color:#fff;text-decoration:none;padding:12px 17px;border-radius:9px;font-weight:800">Annual Membership Payment Page ↗</a></p></div>
+<div class="card"><h2>Monthly Service Plans</h2><div id="monthly" class="grid"></div></div>
+<div class="card"><h2>Registered Properties</h2><div id="properties" class="grid"></div></div>
+<div class="card"><h2>Booking History</h2><div id="bookings" class="scroll"></div></div>
+<div class="card"><h2>Property Visits & Reports</h2><div id="visits" class="scroll"></div></div>
+<div class="muted" id="generated"></div></section>
+</main>
+<script>
+let token='',email='';
+function status(t){document.getElementById('loginStatus').textContent=t}
+function sendCode(){email=document.getElementById('email').value.trim();if(!email){status('Enter your registered email.');return}
+ const b=document.getElementById('sendBtn');b.disabled=true;status('Sending verification code…');
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;document.getElementById('emailStep').classList.add('hidden');document.getElementById('codeStep').classList.remove('hidden');status(r.message||'If this email is registered, a verification code has been sent. Check your inbox.')})
+ .withFailureHandler(e=>{b.disabled=false;status(e.message||String(e))}).requestCustomerDashboardCode(email)}
+function backToEmail(){document.getElementById('emailStep').classList.remove('hidden');document.getElementById('codeStep').classList.add('hidden');status('Enter your registered email.')}
+function verifyCode(){const code=document.getElementById('code').value.trim(),b=document.getElementById('verifyBtn');b.disabled=true;status('Verifying…');
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;token=r.token;document.getElementById('login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');render(r.dashboard)})
+ .withFailureHandler(e=>{b.disabled=false;status(e.message||String(e))}).verifyCustomerDashboardCode({email:email,code:code})}
+function refreshData(){google.script.run.withSuccessHandler(r=>render(r.dashboard)).withFailureHandler(e=>alert(e.message||String(e))).getCustomerDashboard(token)}
+function logout(){google.script.run.withSuccessHandler(()=>location.reload()).logoutCustomerDashboard(token)}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function box(title,lines,badge){return `<div class="item"><h3>${esc(title)}</h3>${badge?`<span class="pill">${esc(badge)}</span>`:''}<p class="muted">${lines.map(x=>esc(x)).join('<br>')}</p></div>`}
+function table(rows,cols){if(!rows||!rows.length)return '<p class="muted">No records available yet.</p>';return '<table><thead><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]]||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function render(d){d=d||{};document.getElementById('welcome').textContent='Hello, '+(d.profile&&d.profile.name||'Customer');document.getElementById('profile').textContent=(d.profile&&d.profile.email||email)+' · '+(d.profile&&d.profile.phone||'');
+ const annual=d.annualMemberships||[];document.getElementById('annual').innerHTML=annual.length?annual.map(x=>box(x.annualSubscriptionId||'Annual Membership',['Property: '+(x.propertyId||'—'),'Fee: '+(x.fee?'₹'+x.fee:'Not recorded'),'Payment: '+(x.paymentStatus||'—'),'Start: '+(x.startDate||'—'),'Expiry: '+(x.endDate||'—'),'Renewal due: '+(x.renewalDueDate||'—')],x.status)).join(''):'<p class="muted">No annual membership record is currently available.</p>';
+ const subs=d.subscriptions||[];document.getElementById('monthly').innerHTML=subs.length?subs.map(x=>box(x.subscriptionId||x.planType||'Monthly plan',['Property: '+(x.propertyId||'—'),'Service: '+(x.serviceType||'—'),'Plan: '+(x.planType||'—'),'Start: '+(x.startDate||'—'),'End: '+(x.endDate||'—'),'Renewal: '+(x.renewalDueDate||'—')],x.status)).join(''):'<p class="muted">No active monthly service plan is currently listed.</p>';
+ const props=d.properties||[];document.getElementById('properties').innerHTML=props.length?props.map(x=>box(x.label||x.propertyId||'Property',[x.propertyType||'',x.area||'',x.city||'',x.state||''],x.status)).join(''):'<p class="muted">No registered properties yet.</p>';
+ document.getElementById('bookings').innerHTML=table(d.bookings,[['bookingId','Booking ID'],['propertyId','Property ID'],['serviceType','Service'],['planType','Monthly Plan'],['requestedDate','Requested'],['confirmedDate','Confirmed'],['paymentStatus','Payment'],['bookingStatus','Booking Status'],['inspectionStatus','Inspection'],['reportStatus','Report']]);
+ document.getElementById('visits').innerHTML=table(d.visits,[['visitReference','Visit Reference'],['propertyId','Property ID'],['visitDate','Visit Date'],['fieldAgent','Representative'],['visitStatus','Visit Status'],['reportDelivery','Report']]);
+ document.getElementById('generated').textContent='Updated: '+(d.generatedAt||'');
+}
+</script></body></html>
